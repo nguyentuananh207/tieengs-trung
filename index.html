@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSK1 Master - Học Tiếng Trung Cho Người Mới Bắt Đầu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro (tiếng Việt đẹp) & Noto Sans SC (chữ Hán rõ nét) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        chinese: ['"Noto Sans SC"', 'sans-serif'],
+                    },
+                    colors: {
+                        crimson: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            500: '#e11d48',
+                            600: '#be123c',
+                            700: '#9f1239',
+                            800: '#881337',
+                        },
+                        amberwarm: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        },
+                        cream: {
+                            50: '#fdfbf7',
+                            100: '#f8f4ec',
+                            200: '#efe8d8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* CSS thuần dự phòng & Hiệu ứng 3D Flashcard */
+        body {
+            background-color: #fdfbf7;
+            color: #1e293b;
+            font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .font-chinese {
+            font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Hiệu ứng sóng âm khi loa đang phát */
+        @keyframes audioWave {
+            0%, 100% { transform: scaleY(0.35); }
+            50% { transform: scaleY(1); }
+        }
+        .wave-bar {
+            animation: audioWave 0.55s ease-in-out infinite;
+            transform-origin: bottom;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.1s; }
+
+        /* Hiệu ứng rung khi chọn sai */
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .animate-shake {
+            animation: shakeWrong 0.35s ease-in-out;
+        }
+
+        /* Ẩn thanh cuộn ngang cho danh sách tab trên mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-crimson-100 selection:text-crimson-800">
+
+    <!-- ========================================== -->
+    <!-- HEADER & THANH ĐIỀU HƯỚNG                  -->
+    <!-- ========================================== -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-cream-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Logo thương hiệu -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-crimson-600 to-crimson-800 text-amberwarm-100 flex items-center justify-center font-chinese font-bold text-xl shadow-md shadow-crimson-600/20 border border-amberwarm-400/30">
+                    汉
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 leading-none">HSK1 Master</h1>
+                    <p class="text-[11px] font-semibold text-crimson-600 mt-1">Tiếng Trung Từ Số 0</p>
+                </div>
+            </div>
+
+            <!-- Cụm nút Kiểm tra loa & Tiến độ học -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Nút Kiểm tra loa & Trạng thái âm thanh -->
+                <button type="button" onclick="testSpeaker()" id="btn-test-audio" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amberwarm-50 hover:bg-amberwarm-100 text-amberwarm-700 border border-amberwarm-200 text-xs font-bold transition-all active:scale-95 shadow-2xs" title="Bấm để kiểm tra âm thanh phát âm">
+                    <!-- Icon loa tĩnh -->
+                    <svg id="audio-static-icon" class="w-4 h-4 text-crimson-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+                    </svg>
+                    <!-- Hiệu ứng sóng âm khi đang phát -->
+                    <div id="audio-wave-icon" class="hidden items-end gap-0.5 h-3.5 w-4 shrink-0">
+                        <span class="wave-bar w-0.5 h-full bg-crimson-600 rounded-full"></span>
+                        <span class="wave-bar w-0.5 h-full bg-crimson-600 rounded-full"></span>
+                        <span class="wave-bar w-0.5 h-full bg-crimson-600 rounded-full"></span>
+                        <span class="wave-bar w-0.5 h-full bg-crimson-600 rounded-full"></span>
+                    </div>
+                    <span id="audio-status-text">Kiểm tra loa</span>
+                </button>
+
+                <!-- Thanh tiến độ đã thuộc -->
+                <div class="hidden sm:flex flex-col items-end bg-cream-100 px-3 py-1.5 rounded-xl border border-cream-200">
+                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
+                        <span>Đã thuộc:</span>
+                        <span id="header-mastered-text" class="text-crimson-600">0/35 từ</span>
+                    </div>
+                    <div class="w-28 h-1.5 bg-cream-200 rounded-full overflow-hidden mt-1">
+                        <div id="header-progress-fill" class="h-full bg-gradient-to-r from-crimson-500 to-amberwarm-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Nút Đặt lại tiến độ -->
+                <button type="button" onclick="openResetModal()" class="p-2 rounded-xl text-slate-400 hover:text-crimson-600 hover:bg-crimson-50 transition-colors" title="Đặt lại tiến độ học">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3 Tabs Chức Năng Chính -->
+        <nav class="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 sm:gap-3 overflow-x-auto no-scrollbar border-t border-cream-200/70">
+            <button type="button" onclick="switchTab('flashcards')" id="nav-tab-flashcards" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-bold border-b-2 border-crimson-600 text-crimson-700 whitespace-nowrap transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+                    <path d="M7 8h10M7 12h6"></path>
+                </svg>
+                <span>Thẻ Ghi Nhớ</span>
+            </button>
+            <button type="button" onclick="switchTab('quiz')" id="nav-tab-quiz" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Luyện Trắc Nghiệm</span>
+            </button>
+            <button type="button" onclick="switchTab('guide')" id="nav-tab-guide" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                </svg>
+                <span>Lộ Trình &amp; Pinyin</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- NỘI DUNG CHÍNH                             -->
+    <!-- ========================================== -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ======================================================== -->
+        <!-- TAB 1: THẺ GHI NHỚ (FLASHCARDS 3D)                       -->
+        <!-- ======================================================== -->
+        <section id="section-flashcards" class="space-y-6">
+            
+            <!-- Thanh lọc chủ đề & Tùy chọn hiển thị -->
+            <div class="bg-white p-4 rounded-2xl shadow-xs border border-cream-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div id="topic-filter-list" class="flex flex-wrap gap-1.5 sm:gap-2">
+                    <!-- Render động bằng JS -->
+                </div>
+
+                <div class="flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-cream-100">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-600 bg-cream-100 hover:bg-cream-200/70 px-3 py-2 rounded-xl transition-colors select-none">
+                        <input type="checkbox" id="chk-only-unmastered" onchange="applyCardFilters()" class="rounded text-crimson-600 focus:ring-crimson-500">
+                        <span>Chỉ từ chưa thuộc</span>
+                    </label>
+                    <button type="button" onclick="shuffleFlashcards()" class="inline-flex items-center gap-1.5 text-xs font-bold text-amberwarm-700 bg-amberwarm-50 hover:bg-amberwarm-100 border border-amberwarm-200 px-3 py-2 rounded-xl transition-colors active:scale-95" title="Xáo trộn thứ tự thẻ">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h5l2 5m0 0l4 11h5m-9-11l4-5h5M4 20h5l2-5"></path>
+                        </svg>
+                        <span>Xáo trộn</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khu vực thẻ học -->
+            <div id="flashcard-workspace" class="flex flex-col items-center">
+                
+                <!-- Thông tin vị trí thẻ -->
+                <div class="w-full max-w-xl flex items-center justify-between text-xs font-bold mb-3 px-1">
+                    <span id="fc-topic-badge" class="bg-crimson-50 text-crimson-700 border border-crimson-200/60 px-2.5 py-1 rounded-lg">Chủ đề</span>
+                    <span id="fc-counter" class="text-slate-500">Thẻ 1 / 35</span>
+                    <span id="fc-status-badge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500">Chưa thuộc</span>
+                </div>
+
+                <!-- Khung thẻ 3D -->
+                <div class="w-full max-w-xl h-[430px] sm:h-[450px] perspective-1000 cursor-pointer select-none" onclick="toggleFlipCard()">
+                    <div id="fc-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                        
+                        <!-- MẶT TRƯỚC THẺ -->
+                        <div class="absolute inset-0 w-full h-full backface-hidden bg-white rounded-3xl shadow-lg shadow-slate-200/60 border border-cream-200 p-6 sm:p-8 flex flex-col items-center justify-between">
+                            <!-- Dòng trên cùng -->
+                            <div class="w-full flex items-center justify-between">
+                                <span class="text-xs font-medium text-slate-400 flex items-center gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"></path>
+                                    </svg>
+                                    Chạm vào thẻ để lật
+                                </span>
+                                <span id="fc-front-hanviet" class="text-xs font-bold bg-amberwarm-50 text-amberwarm-700 border border-amberwarm-200 px-2.5 py-1 rounded-lg">
+                                    Hán Việt: Nhĩ hảo
+                                </span>
+                            </div>
+
+                            <!-- Trung tâm thẻ: Chữ Hán + Pinyin tô màu thanh điệu + Nghĩa ngắn -->
+                            <div class="text-center my-auto px-2">
+                                <div id="fc-front-hanzi" class="font-chinese text-7xl sm:text-8xl font-bold text-slate-900 mb-3 tracking-wide">
+                                    你好
+                                </div>
+                                <div id="fc-front-pinyin" class="text-2xl sm:text-3xl font-extrabold tracking-wide mb-2">
+                                    <!-- Render Pinyin kèm màu thanh điệu -->
+                                </div>
+                                <div id="fc-front-short-meaning" class="inline-block text-sm sm:text-base font-semibold text-slate-500 bg-cream-100 px-3.5 py-1 rounded-full">
+                                    Xin chào
+                                </div>
+                            </div>
+
+                            <!-- Cụm nút phát âm (Ngăn nổi bọt sự kiện để không lật thẻ) -->
+                            <div class="flex items-center gap-3" onclick="event.stopPropagation()">
+                                <button type="button" onclick="speakCardWord(0.95)" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm shadow-md shadow-crimson-600/20 transition-all active:scale-95">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+                                    </svg>
+                                    <span>Nghe chuẩn</span>
+                                </button>
+                                <button type="button" onclick="speakCardWord(0.55)" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amberwarm-50 hover:bg-amberwarm-100 text-amberwarm-800 border border-amberwarm-200 font-bold text-sm transition-all active:scale-95" title="Đọc chậm để nghe rõ từng thanh điệu">
+                                    <span class="text-base leading-none">🐢</span>
+                                    <span>Đọc chậm</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- MẶT SAU THẺ -->
+                        <div class="absolute inset-0 w-full h-full backface-hidden rotate-y-180 bg-gradient-to-b from-white to-cream-100/80 rounded-3xl shadow-lg shadow-slate-200/60 border-2 border-crimson-500/30 p-5 sm:p-7 flex flex-col justify-between overflow-y-auto">
+                            
+                            <!-- Header mặt sau -->
+                            <div class="flex items-center justify-between border-b border-cream-200 pb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span id="fc-back-hanzi" class="font-chinese text-2xl sm:text-3xl font-bold text-slate-900">你好</span>
+                                    <span id="fc-back-pinyin" class="text-base font-bold text-crimson-600">nǐ hǎo</span>
+                                </div>
+                                <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+                                    <button type="button" onclick="speakCardWord(0.95)" class="p-2 rounded-xl bg-crimson-50 hover:bg-crimson-100 text-crimson-700 transition-colors" title="Nghe lại từ này">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Nghĩa tiếng Việt chi tiết -->
+                            <div class="my-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Nghĩa tiếng Việt</span>
+                                <h3 id="fc-back-meaning" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">
+                                    Xin chào
+                                </h3>
+                            </div>
+
+                            <!-- Mẹo nhớ nhanh bằng chiết tự hình ảnh -->
+                            <div class="bg-amberwarm-50 border border-amberwarm-200 rounded-2xl p-3.5 my-1.5">
+                                <div class="flex items-center gap-1.5 text-amberwarm-800 font-extrabold text-xs mb-1">
+                                    <span>💡 MẸO NHỚ NHANH (CHIẾT TỰ HÌNH ẢNH)</span>
+                                </div>
+                                <p id="fc-back-mnemonic" class="text-xs sm:text-sm text-amberwarm-950 leading-relaxed">
+                                    Giải thích mẹo nhớ...
+                                </p>
+                            </div>
+
+                            <!-- Câu ví dụ thực tế -->
+                            <div class="bg-white border border-cream-200 rounded-2xl p-3.5 mt-1" onclick="event.stopPropagation()">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-crimson-600">Ví dụ giao tiếp</span>
+                                    <button type="button" onclick="speakCardExample()" class="inline-flex items-center gap-1 text-xs font-bold text-crimson-700 bg-crimson-50 hover:bg-crimson-100 px-2.5 py-1 rounded-lg transition-colors active:scale-95">
+                                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"></path>
+                                        </svg>
+                                        <span>Nghe câu ví dụ</span>
+                                    </button>
+                                </div>
+                                <p id="fc-back-ex-zh" class="font-chinese text-base sm:text-lg font-bold text-slate-900">你好！很高兴认识你。</p>
+                                <p id="fc-back-ex-py" class="text-xs text-crimson-600 font-semibold">Nǐ hǎo! Hěn gāoxìng rènshi nǐ.</p>
+                                <p id="fc-back-ex-vi" class="text-xs sm:text-sm text-slate-600 mt-0.5 italic">"Xin chào! Rất vui được làm quen với bạn."</p>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh điều khiển bên dưới thẻ -->
+                <div class="w-full max-w-xl mt-5 grid grid-cols-4 gap-2 sm:gap-3">
+                    <button type="button" onclick="goPrevCard()" class="py-3 px-2 rounded-2xl bg-white border border-cream-200 hover:bg-cream-100 text-slate-700 font-bold text-sm transition-all active:scale-95 flex items-center justify-center gap-1 shadow-2xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+                        <span>Trước</span>
+                    </button>
+
+                    <button type="button" onclick="setCardMastered(false)" class="py-3 px-2 rounded-2xl bg-amberwarm-50 border border-amberwarm-200 hover:bg-amberwarm-100 text-amberwarm-800 font-bold text-sm transition-all active:scale-95 flex items-center justify-center gap-1 shadow-2xs">
+                        <span>Cần ôn</span>
+                    </button>
+
+                    <button type="button" onclick="setCardMastered(true)" class="py-3 px-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all active:scale-95 flex items-center justify-center gap-1 shadow-sm shadow-emerald-600/20">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                        <span>Đã thuộc</span>
+                    </button>
+
+                    <button type="button" onclick="goNextCard()" class="py-3 px-2 rounded-2xl bg-white border border-cream-200 hover:bg-cream-100 text-slate-700 font-bold text-sm transition-all active:scale-95 flex items-center justify-center gap-1 shadow-2xs">
+                        <span>Tiếp</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Chú thích màu thanh điệu & Phím tắt -->
+                <div class="w-full max-w-xl mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 px-1">
+                    <div class="flex items-center gap-2.5 font-semibold">
+                        <span>Màu thanh điệu:</span>
+                        <span class="text-crimson-600">● Thanh 1</span>
+                        <span class="text-emerald-600">● Thanh 2</span>
+                        <span class="text-amberwarm-600">● Thanh 3</span>
+                        <span class="text-indigo-600">● Thanh 4</span>
+                    </div>
+                    <div class="hidden sm:block">
+                        Phím tắt: <kbd class="px-1.5 py-0.5 bg-cream-200 rounded font-mono text-slate-700">Space</kbd> Lật • <kbd class="px-1.5 py-0.5 bg-cream-200 rounded font-mono text-slate-700">S</kbd> Nghe • <kbd class="px-1.5 py-0.5 bg-cream-200 rounded font-mono text-slate-700">←/→</kbd> Chuyển
+                    </div>
+                </div>
+            </div>
+
+            <!-- Màn hình thông báo khi đã thuộc hết chủ đề đang lọc -->
+            <div id="flashcard-empty" class="hidden bg-white rounded-3xl p-10 text-center border border-cream-200 max-w-xl mx-auto shadow-xs">
+                <div class="text-5xl mb-3">🎉</div>
+                <h3 class="text-xl font-extrabold text-slate-900">Chúc mừng! Bạn đã thuộc hết các từ này!</h3>
+                <p class="text-sm text-slate-500 mt-2 mb-6">Bạn có thể chuyển sang chủ đề khác hoặc bỏ chọn "Chỉ từ chưa thuộc" để ôn tập lại toàn bộ.</p>
+                <button type="button" onclick="resetUnmasteredFilter()" class="px-5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm transition-colors">
+                    Hiển thị lại tất cả thẻ
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- TAB 2: LUYỆN TRẮC NGHIỆM (QUIZ ĐA DẠNG)                  -->
+        <!-- ======================================================== -->
+        <section id="section-quiz" class="hidden max-w-2xl mx-auto">
+            
+            <!-- Màn hình 1: Cấu hình bài kiểm tra -->
+            <div id="quiz-config-screen" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-cream-200 space-y-6">
+                <div class="text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-crimson-50 text-crimson-600 flex items-center justify-center mx-auto mb-3 text-2xl border border-crimson-100">
+                        🎯
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Luyện Phản Xạ Trắc Nghiệm</h2>
+                    <p class="text-sm text-slate-500 mt-1">Củng cố mặt chữ, phiên âm Pinyin và khả năng nghe hiểu HSK1</p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Chọn chủ đề -->
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">1. Phạm vi từ vựng</label>
+                        <select id="quiz-topic-dropdown" class="w-full p-3.5 rounded-xl bg-cream-50 border border-cream-200 text-slate-800 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-crimson-500">
+                            <option value="all">🌟 Tất cả chủ đề HSK1 (35 từ)</option>
+                            <option value="mastered">✅ Chỉ các từ tôi đã đánh dấu "Đã thuộc"</option>
+                        </select>
+                    </div>
+
+                    <!-- Chọn số câu hỏi -->
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">2. Số lượng câu hỏi</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="quiz-count" value="5" class="peer sr-only">
+                                <div class="py-2.5 text-center rounded-xl border-2 border-cream-200 peer-checked:border-crimson-600 peer-checked:bg-crimson-50 peer-checked:text-crimson-700 font-bold text-sm text-slate-600 transition-all">
+                                    5 Câu (Nhanh)
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="quiz-count" value="10" checked class="peer sr-only">
+                                <div class="py-2.5 text-center rounded-xl border-2 border-cream-200 peer-checked:border-crimson-600 peer-checked:bg-crimson-50 peer-checked:text-crimson-700 font-bold text-sm text-slate-600 transition-all">
+                                    10 Câu (Chuẩn)
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="quiz-count" value="15" class="peer sr-only">
+                                <div class="py-2.5 text-center rounded-xl border-2 border-cream-200 peer-checked:border-crimson-600 peer-checked:bg-crimson-50 peer-checked:text-crimson-700 font-bold text-sm text-slate-600 transition-all">
+                                    15 Câu (Sâu)
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Chọn chế độ luyện tập -->
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">3. Chế độ luyện tập</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="quiz-type" value="mixed" checked class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-cream-200 peer-checked:border-crimson-600 peer-checked:bg-crimson-50/60 transition-all h-full">
+                                    <div class="font-bold text-sm text-slate-900">🎲 Tổng hợp</div>
+                                    <p class="text-xs text-slate-500 mt-1">Kết hợp nghe, nhìn chữ Hán &amp; ghép nghĩa</p>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="quiz-type" value="listening" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-cream-200 peer-checked:border-crimson-600 peer-checked:bg-crimson-50/60 transition-all h-full">
+                                    <div class="font-bold text-sm text-slate-900">🎧 Nghe chọn nghĩa</div>
+                                    <p class="text-xs text-slate-500 mt-1">Rèn tai nghe giọng bản xứ phản xạ nhanh</p>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="quiz-type" value="hanzi" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-cream-200 peer-checked:border-crimson-600 peer-checked:bg-crimson-50/60 transition-all h-full">
+                                    <div class="font-bold text-sm text-slate-900">🀄 Nhìn chữ Hán</div>
+                                    <p class="text-xs text-slate-500 mt-1">Nhận diện mặt chữ Hán chọn Pinyin &amp; Nghĩa</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="quiz-error-banner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center">
+                    Bạn cần đánh dấu "Đã thuộc" ít nhất 4 từ để luyện tập phạm vi này!
+                </div>
+
+                <button type="button" onclick="startQuizSession()" class="w-full py-4 rounded-2xl bg-crimson-600 hover:bg-crimson-700 text-white font-extrabold text-base shadow-lg shadow-crimson-600/20 transition-all active:scale-98">
+                    Bắt đầu làm bài ngay →
+                </button>
+            </div>
+
+            <!-- Màn hình 2: Đang làm bài kiểm tra -->
+            <div id="quiz-play-screen" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-cream-200">
+                <!-- Thanh trạng thái trên cùng -->
+                <div class="flex items-center justify-between mb-6">
+                    <button type="button" onclick="exitQuizToSetup()" class="text-xs font-bold text-slate-400 hover:text-slate-700">
+                        ✕ Thoát
+                    </button>
+                    <div class="flex items-center gap-2.5">
+                        <span id="qp-counter" class="text-xs font-extrabold text-slate-600">Câu 1/10</span>
+                        <div class="w-24 sm:w-36 h-2 bg-cream-200 rounded-full overflow-hidden">
+                            <div id="qp-bar" class="h-full bg-crimson-600 transition-all duration-300" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                        Đúng: <span id="qp-score">0</span>
+                    </span>
+                </div>
+
+                <!-- Khung câu hỏi -->
+                <div class="bg-cream-50 border border-cream-200 rounded-2xl p-6 text-center mb-6">
+                    <span id="qp-badge" class="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-crimson-100 text-crimson-700 px-3 py-1 rounded-full mb-3">
+                        Câu hỏi
+                    </span>
+                    <div id="qp-main" class="my-2"></div>
+                    <p id="qp-hint" class="text-xs sm:text-sm text-slate-500 mt-2"></p>
+                </div>
+
+                <!-- Danh sách 4 đáp án -->
+                <div id="qp-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                <!-- Giải thích kết quả sau khi chọn -->
+                <div id="qp-feedback" class="hidden mt-6 p-4 rounded-2xl border">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h4 id="qp-fb-title" class="font-extrabold text-sm"></h4>
+                            <p id="qp-fb-desc" class="text-xs sm:text-sm mt-1 leading-relaxed"></p>
+                        </div>
+                        <button type="button" id="qp-fb-audio" class="p-2.5 rounded-xl bg-white border border-cream-200 text-crimson-600 hover:bg-crimson-50 shrink-0 shadow-2xs" title="Nghe lại từ này">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <button type="button" onclick="goNextQuizQuestion()" class="w-full mt-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors">
+                        Tiếp tục →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Màn hình 3: Tổng kết điểm số -->
+            <div id="quiz-summary-screen" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-cream-200 text-center space-y-6">
+                <div id="qs-emoji" class="text-6xl">🏆</div>
+                <div>
+                    <h2 id="qs-title" class="text-2xl font-extrabold text-slate-900">Hoàn thành bài luyện tập!</h2>
+                    <p id="qs-subtitle" class="text-sm text-slate-500 mt-1">Dưới đây là kết quả chi tiết của bạn.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                    <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200">
+                        <div class="text-xs font-semibold text-slate-500">Số câu đúng</div>
+                        <div id="qs-score" class="text-2xl font-extrabold text-crimson-600 mt-1">8/10</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200">
+                        <div class="text-xs font-semibold text-slate-500">Tỷ lệ</div>
+                        <div id="qs-percent" class="text-2xl font-extrabold text-slate-900 mt-1">80%</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200">
+                        <div class="text-xs font-semibold text-slate-500">Xếp loại</div>
+                        <div id="qs-rank" class="text-xl font-extrabold text-amberwarm-600 mt-1">Giỏi</div>
+                    </div>
+                </div>
+
+                <!-- Danh sách từ trả lời sai -->
+                <div id="qs-mistakes-wrapper" class="hidden text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-4">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-rose-700 mb-2.5">
+                        📌 Các từ bạn cần ôn lại thêm:
+                    </h4>
+                    <div id="qs-mistakes-list" class="space-y-2"></div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button type="button" onclick="startQuizSession()" class="flex-1 py-3.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm transition-colors">
+                        Làm bài mới cùng cài đặt
+                    </button>
+                    <button type="button" onclick="exitQuizToSetup()" class="flex-1 py-3.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 font-bold text-sm transition-colors">
+                        Đổi chế độ khác
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- TAB 3: LỘ TRÌNH & BÍ KÍP PINYIN CHO NGƯỜI MỚI            -->
+        <!-- ======================================================== -->
+        <section id="section-guide" class="hidden space-y-8">
+            
+            <!-- Banner mở đầu -->
+            <div class="bg-gradient-to-br from-crimson-700 via-crimson-800 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg border border-amberwarm-400/20">
+                <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-amberwarm-400 text-slate-950 px-3 py-1 rounded-full mb-3">
+                    Cẩm nang nhập môn từ số 0
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug">Làm Sao Học Tiếng Trung HSK1 Dễ Vào Nhất?</h2>
+                <p class="text-rose-100 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
+                    Tiếng Trung có cấu trúc câu gần giống hệt tiếng Việt (<strong>Chủ ngữ + Động từ + Tân ngữ</strong>) và không chia động từ theo thì. Để học nhanh nhất, bạn chỉ cần đi đúng 3 bước: <strong>Chuẩn 4 thanh điệu → Nhớ chữ bằng chiết tự hình ảnh → Lặp lại ngắt quãng</strong>.
+                </p>
+            </div>
+
+            <!-- Phần 1: Bảng 4 Thanh Điệu Tương Tác -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-cream-200">
+                <div class="mb-6">
+                    <h3 class="text-xl font-extrabold text-slate-900">1. Bảng Tương Tác 4 Thanh Điệu Cơ Bản</h3>
+                    <p class="text-sm text-slate-500 mt-1">Bấm trực tiếp vào từng thẻ bên dưới để nghe giọng đọc kèm đường mô phỏng cao độ của âm <strong>"ma"</strong>:</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Thanh 1 -->
+                    <div onclick="playToneCard(1, '妈')" class="cursor-pointer group p-5 rounded-2xl border-2 border-cream-200 hover:border-crimson-500 bg-cream-50/60 hover:bg-crimson-50/40 transition-all active:scale-98">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-crimson-700 bg-crimson-100 px-2.5 py-0.5 rounded-md">Thanh 1 ( — )</span>
+                            <span class="text-xs font-bold text-slate-400 group-hover:text-crimson-600">🔊 Nghe</span>
+                        </div>
+                        <!-- Biểu đồ đường cao độ 5-5 -->
+                        <svg class="w-full h-10 my-1" viewBox="0 0 120 40">
+                            <line x1="10" y1="8" x2="110" y2="8" stroke="#e2e8f0" stroke-dasharray="3"/>
+                            <line x1="10" y1="32" x2="110" y2="32" stroke="#e2e8f0" stroke-dasharray="3"/>
+                            <path d="M 15 10 L 105 10" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        </svg>
+                        <div class="text-center my-2">
+                            <div class="font-chinese text-4xl font-bold text-slate-900">妈</div>
+                            <div class="text-xl font-extrabold text-crimson-600 mt-1">mā</div>
+                            <div class="text-xs font-bold text-slate-500">Nghĩa: Mẹ</div>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed border-t border-cream-200 pt-2.5 mt-2">
+                            Đọc <strong>cao, ngang và kéo dài đều</strong> ở mức cao nhất (5-5), không lên không xuống.
+                        </p>
+                    </div>
+
+                    <!-- Thanh 2 -->
+                    <div onclick="playToneCard(2, '麻')" class="cursor-pointer group p-5 rounded-2xl border-2 border-cream-200 hover:border-emerald-500 bg-cream-50/60 hover:bg-emerald-50/40 transition-all active:scale-98">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-md">Thanh 2 ( / )</span>
+                            <span class="text-xs font-bold text-slate-400 group-hover:text-emerald-600">🔊 Nghe</span>
+                        </div>
+                        <!-- Biểu đồ đường cao độ 3-5 -->
+                        <svg class="w-full h-10 my-1" viewBox="0 0 120 40">
+                            <line x1="10" y1="8" x2="110" y2="8" stroke="#e2e8f0" stroke-dasharray="3"/>
+                            <line x1="10" y1="32" x2="110" y2="32" stroke="#e2e8f0" stroke-dasharray="3"/>
+                            <path d="M 15 24 Q 60 18 105 9" stroke="#059669" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        </svg>
+                        <div class="text-center my-2">
+                            <div class="font-chinese text-4xl font-bold text-slate-900">麻</div>
+                            <div class="text-xl font-extrabold text-emerald-600 mt-1">má</div>
+                            <div class="text-xs font-bold text-slate-500">Nghĩa: Cây gai / Tê</div>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed border-t border-cream-200 pt-2.5 mt-2">
+                            Đọc <strong>vút từ trung lên cao (3-5)</strong>, giống hệt <strong>dấu sắc</strong> trong tiếng Việt.
+                        </p>
+                    </div>
+
+                    <!-- Thanh 3 -->
+                    <div onclick="playToneCard(3, '马')" class="cursor-pointer group p-5 rounded-2xl border-2 border-cream-200 hover:border-amberwarm-500 bg-cream-50/60 hover:bg-amberwarm-50/40 transition-all active:scale-98">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-amberwarm-700 bg-amberwarm-100 px-2.5 py-0.5 rounded-md">Thanh 3 ( v )</span>
+                            <span class="text-xs font-bold text-slate-400 group-hover:text-amberwarm-600">🔊 Nghe</span>
+                        </div>
+                        <!-- Biểu đồ đường cao độ 2-1-4 -->
+                        <svg class="w-full h-10 my-1" viewBox="0 0 120 40">
+                            <line x1="10" y1="8" x2="110" y2="8" stroke="#e2e8f0" stroke-dasharray="3"/>
+                            <line x1="10" y1="32" x2="110" y2="32" stroke="#e2e8f0" stroke-dasharray="3"/>
+                            <path d="M 15 24 Q 45 36 60 33 T 105 14" stroke="#d97706" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        </svg>
+                        <div class="text-center my-2">
+                            <div class="font-chinese text-4xl font-bold text-slate-900">马</div>
+                            <div class="text-xl font-extrabold text-amberwarm-600 mt-1">mǎ</div>
+                            <div class="text-xs font-bold text-slate-500">Nghĩa: Con ngựa</div>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed border-t border-cream-200 pt-2.5 mt-2">
+                            Đọc <strong>trầm xuống đáy rồi luyến lên (2-1-4)</strong>, gần giống <strong>dấu hỏi</strong> tiếng Việt.
+                        </p>
+                    </div>
+
+                    <!-- Thanh 4 -->
+                    <div onclick="playToneCard(4, '骂')" class="cursor-pointer group p-5 rounded-2xl border-2 border-cream-200 hover:border-indigo-500 bg-cream-50/60 hover:bg-indigo-50/40 transition-all active:scale-98">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md">Thanh 4 ( \ )</span>
+                            <span class="text-xs font-bold text-slate-400 group-hover:text-indigo-600">🔊 Nghe</span>
+                        </div>
+                        <!-- Biểu đồ đường cao độ 5-1 -->
+                        <svg class="w-full h-10 my-1" viewBox="0 0 120 40">
+                            <line x1="10" y1="8" x2="110" y2="8" stroke="#e2e8f0" stroke-dasharray="3"/>
+                            <line x1="10" y1="32" x2="110" y2="32" stroke="#e2e8f0" stroke-dasharray="3"/>
+                            <path d="M 15 9 L 105 33" stroke="#4f46e5" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        </svg>
+                        <div class="text-center my-2">
+                            <div class="font-chinese text-4xl font-bold text-slate-900">骂</div>
+                            <div class="text-xl font-extrabold text-indigo-600 mt-1">mà</div>
+                            <div class="text-xs font-bold text-slate-500">Nghĩa: Mắng</div>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed border-t border-cream-200 pt-2.5 mt-2">
+                            Đọc <strong>dứt khoát, rơi mạnh từ cao xuống thấp (5-1)</strong> như đang dậm chân.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phần 2: Lộ Trình 4 Tuần Chinh Phục HSK1 (Có Checklist lưu tiến độ) -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-cream-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-900">2. Lộ Trình Học HSK1 Trong 4 Tuần (30 phút/ngày)</h3>
+                        <p class="text-sm text-slate-500 mt-1">Đánh dấu vào các mục tiêu bên dưới để theo dõi hành trình của bạn:</p>
+                    </div>
+                    <span id="roadmap-progress-badge" class="self-start sm:self-center text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl">
+                        Hoàn thành: 0/8 bước
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="roadmap-container">
+                    <!-- Tuần 1 -->
+                    <div class="p-5 rounded-2xl bg-cream-50 border border-cream-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider bg-crimson-600 text-white px-2.5 py-1 rounded-lg">Tuần 1</span>
+                            <span class="text-xs font-bold text-crimson-700">Nền tảng Ngữ âm</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900">Làm chủ Pinyin &amp; 4 Thanh điệu</h4>
+                        <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" data-step="w1_1" onchange="toggleRoadmapStep(this)" class="mt-0.5 rounded text-crimson-600 focus:ring-crimson-500">
+                                <span>Phân biệt chuẩn 4 thanh điệu (mā - má - mǎ - mà) và thanh nhẹ.</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" data-step="w1_2" onchange="toggleRoadmapStep(this)" class="mt-0.5 rounded text-crimson-600 focus:ring-crimson-500">
+                                <span>Thuộc 15 từ chủ đề <em>Chào hỏi &amp; Số đếm</em> ở tab Thẻ Ghi Nhớ.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Tuần 2 -->
+                    <div class="p-5 rounded-2xl bg-cream-50 border border-cream-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider bg-amberwarm-600 text-white px-2.5 py-1 rounded-lg">Tuần 2</span>
+                            <span class="text-xs font-bold text-amberwarm-700">Giao tiếp sinh tồn</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900">Gia đình &amp; Động từ sinh hoạt</h4>
+                        <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" data-step="w2_1" onchange="toggleRoadmapStep(this)" class="mt-0.5 rounded text-crimson-600 focus:ring-crimson-500">
+                                <span>Học hết 35 từ cốt lõi bằng phương pháp chiết tự hình ảnh.</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" data-step="w2_2" onchange="toggleRoadmapStep(this)" class="mt-0.5 rounded text-crimson-600 focus:ring-crimson-500">
+                                <span>Tự giới thiệu tên, quốc tịch, nghề nghiệp bằng 3 câu đơn giản.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Tuần 3 -->
+                    <div class="p-5 rounded-2xl bg-cream-50 border border-cream-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider bg-emerald-600 text-white px-2.5 py-1 rounded-lg">Tuần 3</span>
+                            <span class="text-xs font-bold text-emerald-700">Ghép câu &amp; Hỏi đáp</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900">Từ để hỏi &amp; Cấu trúc câu cơ bản</h4>
+                        <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" data-step="w3_1" onchange="toggleRoadmapStep(this)" class="mt-0.5 rounded text-crimson-600 focus:ring-crimson-500">
+                                <span>Thành thạo bộ từ để hỏi: 什么 (cái gì), 谁 (ai), 哪儿 (ở đâu), 多少 (bao nhiêu).</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" data-step="w3_2" onchange="toggleRoadmapStep(this)" class="mt-0.5 rounded text-crimson-600 focus:ring-crimson-500">
+                                <span>Cài bàn phím gõ Pinyin tiếng Trung trên điện thoại để tập gõ chữ.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Tuần 4 -->
+                    <div class="p-5 rounded-2xl bg-cream-50 border border-cream-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider bg-indigo-600 text-white px-2.5 py-1 rounded-lg">Tuần 4</span>
+                            <span class="text-xs font-bold text-indigo-700">Về đích HSK1</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900">Luyện nghe phản xạ &amp; Tổng ôn</h4>
+                        <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" data-step="w4_1" onchange="toggleRoadmapStep(this)" class="mt-0.5 rounded text-crimson-600 focus:ring-crimson-500">
+                                <span>Đạt điểm trên 80% ở chế độ <em>Nghe chọn nghĩa</em> (15 câu) trong tab Trắc nghiệm.</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" data-step="w4_2" onchange="toggleRoadmapStep(this)" class="mt-0.5 rounded text-crimson-600 focus:ring-crimson-500">
+                                <span>Ôn tập lặp lại ngắt quãng toàn bộ thẻ đã đánh dấu "Cần ôn".</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phần 3: 3 Nguyên tắc vàng giúp nhớ chữ Hán siêu lâu -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-cream-200">
+                <h3 class="text-xl font-extrabold text-slate-900 mb-4">3. Bí Quyết Truyền Tải Từ Vựng Dễ Vào Nhất</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-amberwarm-50/70 border border-amberwarm-200">
+                        <div class="text-2xl mb-2">🖼️</div>
+                        <h4 class="font-extrabold text-sm text-slate-900">1. Học qua hình ảnh, không học vẹt nét</h4>
+                        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                            Chữ Hán là chữ tượng hình. Ví dụ chữ <strong>休 (nghỉ ngơi)</strong> là người (亻) tựa lưng vào gốc cây (木). Hãy luôn lật mặt sau thẻ để đọc câu chuyện chiết tự!
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-crimson-50/70 border border-crimson-200">
+                        <div class="text-2xl mb-2">👂</div>
+                        <h4 class="font-extrabold text-sm text-slate-900">2. Nghe trước - Nhìn sau - Nói to</h4>
+                        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                            Trẻ em học nói trước khi học viết. Mỗi lần mở thẻ, hãy bấm nút <strong>Nghe chuẩn</strong> và <strong>Đọc chậm</strong> 2 lần, nhại lại đúng cao độ trước khi lật xem nghĩa.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                        <div class="text-2xl mb-2">🔁</div>
+                        <h4 class="font-extrabold text-sm text-slate-900">3. Lặp lại ngắt quãng (Spaced Repetition)</h4>
+                        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                            Đừng cố nhồi 50 từ trong 1 ngày. Mỗi ngày chỉ cần thuộc chắc 5-7 từ, bấm <strong>"Đã thuộc"</strong> và dùng tính năng <strong>"Chỉ từ chưa thuộc"</strong> vào hôm sau.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL XÁC NHẬN ĐẶT LẠI TIẾN ĐỘ             -->
+    <!-- ========================================== -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-cream-200 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-crimson-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+                ⚠️
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Đặt lại toàn bộ tiến độ?</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-6">Danh sách từ "Đã thuộc" và checklist lộ trình sẽ được đưa về trạng thái ban đầu.</p>
+            <div class="flex gap-3">
+                <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 font-bold text-sm transition-colors">
+                    Hủy bỏ
+                </button>
+                <button type="button" onclick="confirmResetAll()" class="flex-1 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm transition-colors">
+                    Đồng ý đặt lại
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast thông báo nổi góc dưới -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 pointer-events-none">
+        <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-text">Thông báo</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT: DỮ LIỆU + ÂM THANH 3 LỚP + UI  -->
+    <!-- ========================================== -->
+    <script>
+        // ============================================================
+        // 1. KHO DỮ LIỆU 35 TỪ VỰNG HSK1 CỐT LÕI (5 CHỦ ĐỀ)
+        // ============================================================
+        const HSK1_WORDS = [
+            // CHỦ ĐỀ 1: CHÀO HỎI & ĐẠI TỪ (7 từ)
+            {
+                id: 1, topic: "Chào hỏi & Đại từ", hanzi: "你好", pinyin: "nǐ hǎo", tones: [3, 3], hanviet: "Nhĩ hảo",
+                meaning: "Xin chào",
+                mnemonic: "Chữ 你 (bạn) có bộ Nhân đứng (亻). Chữ 好 (tốt) ghép từ bộ Nữ (女 - mẹ) và Tử (子 - con). Mẹ có con là điều tốt đẹp -> Gặp nhau chúc tốt đẹp là 'Xin chào'!",
+                exZh: "你好！很高兴认识你。", exPy: "Nǐ hǎo! Hěn gāoxìng rènshi nǐ.", exVi: "Xin chào! Rất vui được làm quen với bạn."
+            },
+            {
+                id: 2, topic: "Chào hỏi & Đại từ", hanzi: "谢谢", pinyin: "xiè xie", tones: [4, 0], hanviet: "Tạ tạ",
+                meaning: "Cảm ơn",
+                mnemonic: "Bên trái có bộ Ngôn (讠 - lời nói). Lòng biết ơn phải được nói ra thành lời chân thành!",
+                exZh: "谢谢你的帮助！", exPy: "Xièxie nǐ de bāngzhù!", exVi: "Cảm ơn sự giúp đỡ của bạn!"
+            },
+            {
+                id: 3, topic: "Chào hỏi & Đại từ", hanzi: "不客气", pinyin: "bú kè qi", tones: [2, 4, 0], hanviet: "Bất khách khí",
+                meaning: "Đừng khách sáo / Không có gì",
+                mnemonic: "不 (không), 客 (khách), 气 (khí). Coi nhau như người nhà thì 'không cần khách sáo'!",
+                exZh: "谢谢你！— 不客气。", exPy: "Xièxie nǐ! — Bú kèqi.", exVi: "Cảm ơn bạn! — Không có gì đâu."
+            },
+            {
+                id: 4, topic: "Chào hỏi & Đại từ", hanzi: "再见", pinyin: "zài jiàn", tones: [4, 4], hanviet: "Tái kiến",
+                meaning: "Tạm biệt / Hẹn gặp lại",
+                mnemonic: "再 (tái = lần nữa), 见 (kiến = gặp mặt). 'Tái kiến' nghĩa là hẹn ngày gặp lại!",
+                exZh: "老师，再见！", exPy: "Lǎoshī, zàijiàn!", exVi: "Em chào thầy/cô ạ (Tạm biệt)!"
+            },
+            {
+                id: 5, topic: "Chào hỏi & Đại từ", hanzi: "对不起", pinyin: "duì bu qǐ", tones: [4, 0, 3], hanviet: "Đối bất khởi",
+                meaning: "Xin lỗi",
+                mnemonic: "Làm sai điều gì khiến mình cảm thấy 'không dám ngẩng mặt đối diện' (đối bất khởi) -> Xin lỗi.",
+                exZh: "对不起，我来晚了。", exPy: "Duìbuqǐ, wǒ lái wǎn le.", exVi: "Xin lỗi, tôi đến muộn rồi."
+            },
+            {
+                id: 6, topic: "Chào hỏi & Đại từ", hanzi: "我", pinyin: "wǒ", tones: [3], hanviet: "Ngã",
+                meaning: "Tôi / Tao / Mình",
+                mnemonic: "Dáng chữ 我 giống hình một người cầm vũ khí (bộ Qua 戈) tự bảo vệ chính bản thân mình -> 'Tôi'.",
+                exZh: "我是越南人。", exPy: "Wǒ shì Yuènán rén.", exVi: "Tôi là người Việt Nam."
+            },
+            {
+                id: 7, topic: "Chào hỏi & Đại từ", hanzi: "你", pinyin: "nǐ", tones: [3], hanviet: "Nhĩ",
+                meaning: "Bạn / Anh / Chị",
+                mnemonic: "Có bộ Nhân đứng (亻) chỉ người đối diện đang trò chuyện với mình -> 'Bạn'.",
+                exZh: "你叫什么名字？", exPy: "Nǐ jiào shénme míngzi?", exVi: "Bạn tên là gì?"
+            },
+
+            // CHỦ ĐỀ 2: SỐ ĐẾM & THỜI GIAN (7 từ)
+            {
+                id: 8, topic: "Số đếm & Thời gian", hanzi: "一", pinyin: "yī", tones: [1], hanviet: "Nhất",
+                meaning: "Số 1 (Một)",
+                mnemonic: "Một nét gạch ngang duy nhất tượng trưng cho số 1.",
+                exZh: "我有一个苹果。", exPy: "Wǒ yǒu yí gè píngguǒ.", exVi: "Tôi có một quả táo."
+            },
+            {
+                id: 9, topic: "Số đếm & Thời gian", hanzi: "二", pinyin: "èr", tones: [4], hanviet: "Nhị",
+                meaning: "Số 2 (Hai)",
+                mnemonic: "Hai nét gạch ngang song song tượng trưng cho số 2.",
+                exZh: "现在两点了。", exPy: "Xiànzài liǎng diǎn le.", exVi: "Bây giờ là 2 giờ rồi."
+            },
+            {
+                id: 10, topic: "Số đếm & Thời gian", hanzi: "三", pinyin: "sān", tones: [1], hanviet: "Tam",
+                meaning: "Số 3 (Ba)",
+                mnemonic: "Ba nét gạch ngang xếp chồng lên nhau tượng trưng cho số 3.",
+                exZh: "我家有三口人。", exPy: "Wǒ jiā yǒu sān kǒu rén.", exVi: "Nhà tôi có 3 người."
+            },
+            {
+                id: 11, topic: "Số đếm & Thời gian", hanzi: "十", pinyin: "shí", tones: [2], hanviet: "Thập",
+                meaning: "Số 10 (Mười)",
+                mnemonic: "Hình dấu cộng (+) gồm một nét ngang và một nét dọc đầy đặn đủ chục -> Số 10.",
+                exZh: "十块钱。", exPy: "Shí kuài qián.", exVi: "10 đồng (tệ)."
+            },
+            {
+                id: 12, topic: "Số đếm & Thời gian", hanzi: "今天", pinyin: "jīn tiān", tones: [1, 1], hanviet: "Kim thiên",
+                meaning: "Hôm nay",
+                mnemonic: "今 (kim = hiện tại), 天 (thiên = ngày/trời). Ngày hiện tại chính là 'Hôm nay'.",
+                exZh: "今天天气很好。", exPy: "Jīntiān tiānqì hěn hǎo.", exVi: "Thời tiết hôm nay rất đẹp."
+            },
+            {
+                id: 13, topic: "Số đếm & Thời gian", hanzi: "明天", pinyin: "míng tiān", tones: [2, 1], hanviet: "Minh thiên",
+                meaning: "Ngày mai",
+                mnemonic: "Chữ 明 ghép từ mặt trời (日) và mặt trăng (月). Hết ngày rồi đêm qua đi sẽ tới 'Ngày mai' tươi sáng.",
+                exZh: "明天见！", exPy: "Míngtiān jiàn!", exVi: "Hẹn gặp lại ngày mai!"
+            },
+            {
+                id: 14, topic: "Số đếm & Thời gian", hanzi: "现在", pinyin: "xiàn zài", tones: [4, 4], hanviet: "Hiện tại",
+                meaning: "Bây giờ / Hiện tại",
+                mnemonic: "Âm Hán Việt là 'Hiện tại' -> Nghĩa tiếng Việt là 'Bây giờ'.",
+                exZh: "现在几点？", exPy: "Xiànzài jǐ diǎn?", exVi: "Bây giờ là mấy giờ?"
+            },
+
+            // CHỦ ĐỀ 3: GIA ĐÌNH & CON NGƯỜI (7 từ)
+            {
+                id: 15, topic: "Gia đình & Con người", hanzi: "爸爸", pinyin: "bà ba", tones: [4, 0], hanviet: "Ba ba",
+                meaning: "Bố / Ba",
+                mnemonic: "Trên có bộ Phụ (父 - cha), dưới có chữ Ba (巴). Đọc là 'bàba' giống hệt 'ba ba' trong tiếng Việt.",
+                exZh: "我爸爸是医生。", exPy: "Wǒ bàba shì yīshēng.", exVi: "Bố tôi là bác sĩ."
+            },
+            {
+                id: 16, topic: "Gia đình & Con người", hanzi: "妈妈", pinyin: "mā ma", tones: [1, 0], hanviet: "Ma ma",
+                meaning: "Mẹ / Má",
+                mnemonic: "Bên trái là bộ Nữ (女 - phụ nữ), bên phải là chữ Mã (马) mượn âm đọc 'māma'.",
+                exZh: "妈妈做的菜很好吃。", exPy: "Māma zuò de cài hěn hǎochī.", exVi: "Món mẹ nấu rất ngon."
+            },
+            {
+                id: 17, topic: "Gia đình & Con người", hanzi: "朋友", pinyin: "péng you", tones: [2, 0], hanviet: "Bằng hữu",
+                meaning: "Bạn bè",
+                mnemonic: "Chữ 朋 gồm hai bộ Nguyệt (月 - mặt trăng) đứng cạnh nhau. Hai người luôn song hành cùng nhau là 'Bạn bè'.",
+                exZh: "他是我的好朋友。", exPy: "Tā shì wǒ de hǎo péngyou.", exVi: "Anh ấy là bạn thân của tôi."
+            },
+            {
+                id: 18, topic: "Gia đình & Con người", hanzi: "老师", pinyin: "lǎo shī", tones: [3, 1], hanviet: "Lão sư",
+                meaning: "Thầy giáo / Cô giáo",
+                mnemonic: "老 (lão = bậc tiền bối đáng kính), 师 (sư = người truyền dạy). 'Lão sư' là giáo viên.",
+                exZh: "王老师好！", exPy: "Wáng lǎoshī hǎo!", exVi: "Em chào thầy/cô Vương ạ!"
+            },
+            {
+                id: 19, topic: "Gia đình & Con người", hanzi: "学生", pinyin: "xué sheng", tones: [2, 0], hanviet: "Học sinh",
+                mnemonic: "Chữ 学 có mái nhà che chở cho đứa trẻ (子) ngồi học bên dưới -> 'Học sinh'.",
+                exZh: "我是大学生。", exPy: "Wǒ shì dàxuéshēng.", exVi: "Tôi là sinh viên đại học."
+            },
+            {
+                id: 20, topic: "Gia đình & Con người", hanzi: "家", pinyin: "jiā", tones: [1], hanviet: "Gia",
+                meaning: "Nhà / Gia đình",
+                mnemonic: "Trên là mái nhà (宀), dưới là con lợn (豕). Ngày xưa nhà nào nuôi được lợn dưới mái nhà mới gọi là một 'Gia đình' ấm no!",
+                exZh: "我想回家。", exPy: "Wǒ xiǎng huí jiā.", exVi: "Tôi muốn về nhà."
+            },
+            {
+                id: 21, topic: "Gia đình & Con người", hanzi: "名字", pinyin: "míng zi", tones: [2, 0], hanviet: "Danh tự",
+                meaning: "Tên",
+                mnemonic: "名 (danh = tiếng tăm), 字 (tự = chữ viết). Chữ viết dùng để gọi danh tính một người là 'Tên'.",
+                exZh: "我的名字叫大卫。", exPy: "Wǒ de míngzi jiào Dàwèi.", exVi: "Tên của tôi là David."
+            },
+
+            // CHỦ ĐỀ 4: ĐỘNG TỪ SINH HOẠT (7 từ)
+            {
+                id: 22, topic: "Động từ sinh hoạt", hanzi: "是", pinyin: "shì", tones: [4], hanviet: "Thị",
+                meaning: "Là / Đúng / Vâng",
+                mnemonic: "Trên có mặt trời (日 - sự sáng tỏ), dưới có chân bước thẳng (疋). Sự thật sáng tỏ ngay thẳng chính 'Là' nó.",
+                exZh: "我是学生。", exPy: "Wǒ shì xuéshēng.", exVi: "Tôi là học sinh."
+            },
+            {
+                id: 23, topic: "Động từ sinh hoạt", hanzi: "有", pinyin: "yǒu", tones: [3], hanviet: "Hữu",
+                meaning: "Có",
+                mnemonic: "Hình bàn tay cầm miếng thịt (月). Trong tay có thịt ăn tức là 'Có' của cải!",
+                exZh: "我有两本书。", exPy: "Wǒ yǒu liǎng běn shū.", exVi: "Tôi có hai quyển sách."
+            },
+            {
+                id: 24, topic: "Động từ sinh hoạt", hanzi: "吃", pinyin: "chī", tones: [1], hanviet: "Ngật",
+                meaning: "Ăn",
+                mnemonic: "Bên trái có bộ Khẩu (口 - cái miệng). Muốn 'Ăn' thì phải dùng miệng!",
+                exZh: "你想吃什么？", exPy: "Nǐ xiǎng chī shénme?", exVi: "Bạn muốn ăn gì?"
+            },
+            {
+                id: 25, topic: "Động từ sinh hoạt", hanzi: "喝", pinyin: "hē", tones: [1], hanviet: "Hát",
+                meaning: "Uống",
+                mnemonic: "Cũng có bộ Khẩu (口 - cái miệng) ở bên trái, bên phải giống người đang ngửa cổ tu nước -> 'Uống'.",
+                exZh: "我想喝水。", exPy: "Wǒ xiǎng hē shuǐ.", exVi: "Tôi muốn uống nước."
+            },
+            {
+                id: 26, topic: "Động từ sinh hoạt", hanzi: "去", pinyin: "qù", tones: [4], hanviet: "Khứ",
+                meaning: "Đi",
+                mnemonic: "Trên là đất (土), dưới là người rời khỏi mặt đất để lên đường -> 'Đi'.",
+                exZh: "我去学校。", exPy: "Wǒ qù xuéxiào.", exVi: "Tôi đi đến trường học."
+            },
+            {
+                id: 27, topic: "Động từ sinh hoạt", hanzi: "看", pinyin: "kàn", tones: [4], hanviet: "Khán",
+                meaning: "Nhìn / Xem / Đọc",
+                mnemonic: "Trên là bàn tay (手), dưới là con mắt (目). Đưa tay lên che trán để 'Nhìn' ra xa!",
+                exZh: "我喜欢看书。", exPy: "Wǒ xǐhuan kàn shū.", exVi: "Tôi thích đọc sách."
+            },
+            {
+                id: 28, topic: "Động từ sinh hoạt", hanzi: "喜欢", pinyin: "xǐ huan", tones: [3, 0], hanviet: "Hỉ hoan",
+                meaning: "Thích",
+                mnemonic: "喜 (song hỉ = niềm vui nhân đôi), 欢 (hoan = vui vẻ). Vui mừng hớn hở tức là rất 'Thích'.",
+                exZh: "我很喜欢学汉语。", exPy: "Wǒ hěn xǐhuan xué Hànyǔ.", exVi: "Tôi rất thích học tiếng Trung."
+            },
+
+            // CHỦ ĐỀ 5: TÍNH TỪ & HỎI ĐÁP (7 từ)
+            {
+                id: 29, topic: "Tính từ & Hỏi đáp", hanzi: "什么", pinyin: "shén me", tones: [2, 0], hanviet: "Thập ma",
+                meaning: "Cái gì / Gì",
+                mnemonic: "Từ để hỏi phổ biến nhất trong tiếng Trung, luôn đứng ở vị trí của câu trả lời.",
+                exZh: "这是什么？", exPy: "Zhè shì shénme?", exVi: "Đây là cái gì?"
+            },
+            {
+                id: 30, topic: "Tính từ & Hỏi đáp", hanzi: "谁", pinyin: "shéi", tones: [2], hanviet: "Thùy",
+                meaning: "Ai",
+                mnemonic: "Có bộ Ngôn (讠 - lời nói) ở bên trái. Cất tiếng hỏi xem người đó là 'Ai'?",
+                exZh: "他是谁？", exPy: "Tā shì shéi?", exVi: "Anh ấy là ai?"
+            },
+            {
+                id: 31, topic: "Tính từ & Hỏi đáp", hanzi: "哪儿", pinyin: "nǎr", tones: [3], hanviet: "Na nhi",
+                meaning: "Ở đâu / Chỗ nào",
+                mnemonic: "Có bộ Khẩu (口) ở bên trái để mở miệng hỏi đường: 'Ở đâu'?",
+                exZh: "你去哪儿？", exPy: "Nǐ qù nǎr?", exVi: "Bạn đi đâu đấy?"
+            },
+            {
+                id: 32, topic: "Tính từ & Hỏi đáp", hanzi: "多少", pinyin: "duō shao", tones: [1, 0], hanviet: "Đa thiểu",
+                meaning: "Bao nhiêu",
+                mnemonic: "多 (đa = nhiều), 少 (thiểu = ít). Hỏi xem nhiều hay ít chính là hỏi 'Bao nhiêu'.",
+                exZh: "这个多少钱？", exPy: "Zhège duōshao qián?", exVi: "Cái này bao nhiêu tiền?"
+            },
+            {
+                id: 33, topic: "Tính từ & Hỏi đáp", hanzi: "好", pinyin: "hǎo", tones: [3], hanviet: "Hảo",
+                meaning: "Tốt / Đẹp / Khỏe / Được",
+                mnemonic: "Ghép từ bộ Nữ (女) và Tử (子). Có nếp có tẻ, gia đình sum vầy là 'Tốt'.",
+                exZh: "今天天气很好。", exPy: "Jīntiān tiānqì hěn hǎo.", exVi: "Thời tiết hôm nay rất tốt."
+            },
+            {
+                id: 34, topic: "Tính từ & Hỏi đáp", hanzi: "大", pinyin: "dà", tones: [4], hanviet: "Đại",
+                meaning: "To / Lớn",
+                mnemonic: "Hình một người dang rộng hết cỡ hai tay và hai chân để diễn tả sự 'To lớn'.",
+                exZh: "这个苹果很大。", exPy: "Zhège píngguǒ hěn dà.", exVi: "Quả táo này rất to."
+            },
+            {
+                id: 35, topic: "Tính từ & Hỏi đáp", hanzi: "中国", pinyin: "Zhōng guó", tones: [1, 2], hanviet: "Trung Quốc",
+                meaning: "Trung Quốc",
+                mnemonic: "中 (trung = ở giữa, nét sổ xuyên qua chính giữa ô vuông), 国 (quốc = đất nước có viên ngọc quý 玉 bên trong biên giới 囗).",
+                exZh: "我学习汉语，想去中国。", exPy: "Wǒ xuéxí Hànyǔ, xiǎng qù Zhōngguó.", exVi: "Tôi học tiếng Hán, muốn đi Trung Quốc."
+            }
+        ];
+
+        // ============================================================
+        // 2. HỆ THỐNG ÂM THANH BẤT BẠI 3 LỚP (MULTI-TIER AUDIO ENGINE)
+        // ============================================================
+        const AudioEngine = {
+            ctx: null,
+            htmlAudio: null,
+            zhVoice: null,
+            voicesLoaded: false,
+            fallbackTimer: null,
+
+            init() {
+                // Tải danh sách giọng nói hệ thống (Web Speech API)
+                if ('speechSynthesis' in window) {
+                    const loadVoices = () => {
+                        const voices = window.speechSynthesis.getVoices();
+                        if (voices.length > 0) {
+                            this.voicesLoaded = true;
+                            this.zhVoice = voices.find(v =>
+                                /^(zh-CN|zh_CN|cmn-Hans-CN)/i.test(v.lang)
+                            ) || voices.find(v =>
+                                /^(zh|cmn)/i.test(v.lang) ||
+                                /chinese|mandarin|putonghua|ting-ting|yaoyao|huihui|kangkang/i.test(v.name)
+                            ) || null;
+                        }
+                    };
+                    loadVoices();
+                    window.speechSynthesis.onvoiceschanged = loadVoices;
+                }
+
+                // Mở khóa AudioContext ngay lần chạm/click đầu tiên của người dùng
+                const unlockAudio = () => {
+                    this.ensureAudioContext();
+                    document.removeEventListener('click', unlockAudio);
+                    document.removeEventListener('touchstart', unlockAudio);
+                };
+                document.addEventListener('click', unlockAudio, { passive: true });
+                document.addEventListener('touchstart', unlockAudio, { passive: true });
+            },
+
+            ensureAudioContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+                return this.ctx;
+            },
+
+            setPlayingUI(active, labelText) {
+                const staticIcon = document.getElementById('audio-static-icon');
+                const waveIcon = document.getElementById('audio-wave-icon');
+                const statusText = document.getElementById('audio-status-text');
+                if (!staticIcon || !waveIcon || !statusText) return;
+
+                if (active) {
+                    staticIcon.classList.add('hidden');
+                    waveIcon.classList.remove('hidden');
+                    waveIcon.classList.add('flex');
+                    if (labelText) statusText.textContent = labelText;
+                } else {
+                    staticIcon.classList.remove('hidden');
+                    waveIcon.classList.add('hidden');
+                    waveIcon.classList.remove('flex');
+                    statusText.textContent = 'Kiểm tra loa';
+                }
+            },
+
+            stopAll() {
+                if (this.fallbackTimer) {
+                    clearTimeout(this.fallbackTimer);
+                    this.fallbackTimer = null;
+                }
+                if ('speechSynthesis' in window) {
+                    try { window.speechSynthesis.cancel(); } catch (e) {}
+                }
+                if (this.htmlAudio) {
+                    try {
+                        this.htmlAudio.pause();
+                        this.htmlAudio.src = '';
+                    } catch (e) {}
+                    this.htmlAudio = null;
+                }
+                this.setPlayingUI(false);
+            },
+
+            /**
+             * Hàm phát âm chính:
+             * - Lớp 1: Web Speech API (giọng zh-CN/zh-TW bản địa)
+             * - Lớp 2: HTML5 Audio Stream từ Youdao Dict TTS & Google TTS
+             * - Lớp 3: Web Audio API Synthesizer (tạo cao độ thanh điệu offline)
+             */
+            speak(text, rate = 0.95, toneList = [1]) {
+                this.stopAll();
+                this.ensureAudioContext();
+
+                const cleanText = String(text || '').trim();
+                if (!cleanText) return;
+
+                // Lớp 1: Thử Web Speech API nếu thiết bị có sẵn giọng tiếng Trung
+                if ('speechSynthesis' in window && this.zhVoice) {
+                    try {
+                        const utter = new SpeechSynthesisUtterance(cleanText);
+                        utter.voice = this.zhVoice;
+                        utter.lang = this.zhVoice.lang || 'zh-CN';
+                        utter.rate = rate;
+                        utter.pitch = 1.0;
+
+                        let hasStarted = false;
+                        utter.onstart = () => {
+                            hasStarted = true;
+                            this.setPlayingUI(true, 'Đang đọc...');
+                        };
+                        utter.onend = () => {
+                            this.setPlayingUI(false);
+                        };
+                        utter.onerror = () => {
+                            this.setPlayingUI(false);
+                            this.playStreamFallback(cleanText, rate, toneList);
+                        };
+
+                        window.speechSynthesis.speak(utter);
+
+                        // Nếu sau 400ms Web Speech API không thực sự phát tiếng -> chuyển sang Lớp 2
+                        this.fallbackTimer = setTimeout(() => {
+                            if (!hasStarted && !window.speechSynthesis.speaking) {
+                                this.playStreamFallback(cleanText, rate, toneList);
+                            }
+                        }, 400);
+                        return;
+                    } catch (err) {
+                        // Chuyển tiếp sang Lớp 2
+                    }
+                }
+
+                // Lớp 2: Luồng âm thanh MP3 trực tuyến (Youdao TTS -> Google TTS)
+                this.playStreamFallback(cleanText, rate, toneList);
+            },
+
+            playStreamFallback(text, rate, toneList) {
+                const encoded = encodeURIComponent(text);
+                // Youdao Dict Voice rất ổn định cho tiếng Trung, dự phòng Google Translate TTS
+                const urls = [
+                    `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`,
+                    `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q=${encoded}`
+                ];
+
+                const tryUrl = (idx) => {
+                    if (idx >= urls.length) {
+                        // Lớp 3: Cả 2 nguồn mạng đều lỗi (offline) -> Phát âm thanh mô phỏng thanh điệu
+                        this.playToneSequenceSynth(toneList);
+                        showToast('Chế độ Offline: Đang phát âm thanh mô phỏng thanh điệu', 'info');
+                        return;
+                    }
+
+                    const audio = new Audio();
+                    audio.src = urls[idx];
+                    audio.playbackRate = rate < 0.8 ? 0.65 : 1.0;
+                    this.htmlAudio = audio;
+
+                    this.setPlayingUI(true, 'Đang phát...');
+
+                    audio.onended = () => {
+                        this.setPlayingUI(false);
+                        this.htmlAudio = null;
+                    };
+
+                    audio.onerror = () => {
+                        tryUrl(idx + 1);
+                    };
+
+                    const promise = audio.play();
+                    if (promise !== undefined) {
+                        promise.catch(() => {
+                            tryUrl(idx + 1);
+                        });
+                    }
+                };
+
+                tryUrl(0);
+            },
+
+            /**
+             * Lớp 3: Bộ tổng hợp âm thanh Web Audio API
+             * Mô phỏng đường cao độ chuẩn của 4 thanh điệu tiếng Trung (5-5, 3-5, 2-1-4, 5-1)
+             */
+            playSingleToneContour(toneNum = 1, startOffset = 0) {
+                const ctx = this.ensureAudioContext();
+                if (!ctx) return;
+
+                const t0 = ctx.currentTime + startOffset;
+                const duration = 0.48;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.type = 'triangle'; // Âm sắc ấm áp, dễ nghe rõ cao độ
+                gain.gain.setValueAtTime(0.001, t0);
+                gain.gain.exponentialRampToValueAtTime(0.24, t0 + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+
+                if (toneNum === 1) {
+                    // Thanh 1 (5-5): Ngang cao ổn định
+                    osc.frequency.setValueAtTime(340, t0);
+                    osc.frequency.linearRampToValueAtTime(340, t0 + duration);
+                } else if (toneNum === 2) {
+                    // Thanh 2 (3-5): Đi vút từ trung lên cao
+                    osc.frequency.setValueAtTime(220, t0);
+                    osc.frequency.exponentialRampToValueAtTime(350, t0 + duration);
+                } else if (toneNum === 3) {
+                    // Thanh 3 (2-1-4): Trầm xuống đáy rồi luyến lên
+                    osc.frequency.setValueAtTime(200, t0);
+                    osc.frequency.linearRampToValueAtTime(145, t0 + duration * 0.55);
+                    osc.frequency.exponentialRampToValueAtTime(270, t0 + duration);
+                } else if (toneNum === 4) {
+                    // Thanh 4 (5-1): Rơi dứt khoát từ cao xuống thấp
+                    osc.frequency.setValueAtTime(370, t0);
+                    osc.frequency.exponentialRampToValueAtTime(140, t0 + duration * 0.85);
+                } else {
+                    // Thanh nhẹ (0): Ngắn, trung tính
+                    osc.frequency.setValueAtTime(230, t0);
+                    osc.frequency.linearRampToValueAtTime(200, t0 + duration * 0.5);
+                }
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t0);
+                osc.stop(t0 + duration + 0.02);
+            },
+
+            playToneSequenceSynth(toneList = [1]) {
+                const list = Array.isArray(toneList) && toneList.length > 0 ? toneList : [1];
+                this.setPlayingUI(true, 'Mô phỏng âm...');
+                list.forEach((tone, index) => {
+                    this.playSingleToneContour(tone, index * 0.52);
+                });
+                setTimeout(() => {
+                    this.setPlayingUI(false);
+                }, list.length * 520 + 100);
+            },
+
+            // Âm thanh phản hồi Đúng / Sai cho phần Trắc nghiệm
+            playQuizEffect(isCorrect) {
+                const ctx = this.ensureAudioContext();
+                if (!ctx) return;
+
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                if (isCorrect) {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, now); // D5
+                    osc.frequency.setValueAtTime(880, now + 0.11); // A5
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.38);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(165, now);
+                    osc.frequency.linearRampToValueAtTime(125, now + 0.25);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                }
+            }
+        };
+
+        // ============================================================
+        // 3. QUẢN LÝ TRẠNG THÁI & LƯU TRỮ LOCALSTORAGE
+        // ============================================================
+        const STORAGE_KEY_MASTERED = 'hsk1_master_v2_mastered';
+        const STORAGE_KEY_ROADMAP = 'hsk1_master_v2_roadmap';
+
+        let masteredSet = new Set();
+        let roadmapSet = new Set();
+        let selectedTopic = 'all';
+        let activeCards = [...HSK1_WORDS];
+        let cardIdx = 0;
+        let cardFlipped = false;
+
+        // Trạng thái bài trắc nghiệm
+        let quizList = [];
+        let quizCurrentIdx = 0;
+        let quizCorrectCount = 0;
+        let quizWrongWords = [];
+        let isQuizQuestionAnswered = false;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            AudioEngine.init();
+            loadSavedData();
+            renderTopicButtons();
+            updateTopProgress();
+            renderCurrentFlashcard();
+            populateQuizTopicDropdown();
+            restoreRoadmapCheckboxes();
+            bindKeyboardEvents();
+        });
+
+        function loadSavedData() {
+            try {
+                const rawMastered = localStorage.getItem(STORAGE_KEY_MASTERED);
+                if (rawMastered) {
+                    const arr = JSON.parse(rawMastered);
+                    if (Array.isArray(arr)) masteredSet = new Set(arr);
+                }
+                const rawRoadmap = localStorage.getItem(STORAGE_KEY_ROADMAP);
+                if (rawRoadmap) {
+                    const arr2 = JSON.parse(rawRoadmap);
+                    if (Array.isArray(arr2)) roadmapSet = new Set(arr2);
+                }
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn localStorage
+            }
+        }
+
+        function saveMasteredData() {
+            try {
+                localStorage.setItem(STORAGE_KEY_MASTERED, JSON.stringify([...masteredSet]));
+            } catch (e) {}
+            updateTopProgress();
+        }
+
+        function saveRoadmapData() {
+            try {
+                localStorage.setItem(STORAGE_KEY_ROADMAP, JSON.stringify([...roadmapSet]));
+            } catch (e) {}
+            updateRoadmapBadge();
+        }
+
+        function updateTopProgress() {
+            const total = HSK1_WORDS.length;
+            const count = masteredSet.size;
+            const percent = Math.round((count / total) * 100);
+            const textEl = document.getElementById('header-mastered-text');
+            const barEl = document.getElementById('header-progress-fill');
+            if (textEl) textEl.textContent = `${count}/${total} từ`;
+            if (barEl) barEl.style.width = `${percent}%`;
+        }
+
+        // ============================================================
+        // 4. CHUYỂN TAB & KIỂM TRA LOA
+        // ============================================================
+        function switchTab(tabName) {
+            AudioEngine.stopAll();
+            const sections = ['flashcards', 'quiz', 'guide'];
+            sections.forEach(name => {
+                const secEl = document.getElementById(`section-${name}`);
+                const btnEl = document.getElementById(`nav-tab-${name}`);
+                if (!secEl || !btnEl) return;
+
+                if (name === tabName) {
+                    secEl.classList.remove('hidden');
+                    btnEl.classList.remove('border-transparent', 'text-slate-500', 'font-semibold');
+                    btnEl.classList.add('border-crimson-600', 'text-crimson-700', 'font-bold');
+                } else {
+                    secEl.classList.add('hidden');
+                    btnEl.classList.remove('border-crimson-600', 'text-crimson-700', 'font-bold');
+                    btnEl.classList.add('border-transparent', 'text-slate-500', 'font-semibold');
+                }
+            });
+        }
+
+        function testSpeaker() {
+            AudioEngine.speak('你好，欢迎学习汉语！', 0.95, [3, 3, 1, 2, 2, 2, 4, 3]);
+            showToast('Đang phát thử âm thanh: 你好 (Nǐ hǎo - Xin chào)', 'success');
+        }
+
+        function playToneCard(toneNumber, hanziChar) {
+            // Phát giọng đọc chữ Hán mẫu, đồng thời nếu dùng offline sẽ phát đúng đường cao độ thanh điệu đó
+            AudioEngine.speak(hanziChar, 0.85, [toneNumber]);
+        }
+
+        // ============================================================
+        // 5. LOGIC THẺ GHI NHỚ (FLASHCARDS 3D)
+        // ============================================================
+        function formatColoredPinyin(pinyinStr, tonesArray) {
+            const syllables = pinyinStr.trim().split(/\s+/);
+            const colorMap = {
+                1: 'text-crimson-600',
+                2: 'text-emerald-600',
+                3: 'text-amberwarm-600',
+                4: 'text-indigo-600',
+                0: 'text-slate-500'
+            };
+            return syllables.map((syl, idx) => {
+                const tone = (tonesArray && tonesArray[idx] !== undefined) ? tonesArray[idx] : 1;
+                const cls = colorMap[tone] || 'text-crimson-600';
+                return `<span class="${cls}">${syl}</span>`;
+            }).join(' ');
+        }
+
+        function renderTopicButtons() {
+            const topics = ['all', ...new Set(HSK1_WORDS.map(w => w.topic))];
+            const container = document.getElementById('topic-filter-list');
+            if (!container) return;
+
+            container.innerHTML = topics.map(t => {
+                const label = t === 'all' ? `Tất cả (${HSK1_WORDS.length})` : t;
+                const isActive = t === selectedTopic;
+                const cls = isActive
+                    ? 'bg-crimson-600 text-white shadow-2xs'
+                    : 'bg-cream-100 text-slate-600 hover:bg-cream-200/80';
+                return `<button type="button" onclick="chooseTopic('${t}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${cls}">${label}</button>`;
+            }).join('');
+        }
+
+        function chooseTopic(topic) {
+            selectedTopic = topic;
+            renderTopicButtons();
+            applyCardFilters();
+        }
+
+        function applyCardFilters() {
+            const onlyUnmastered = document.getElementById('chk-only-unmastered').checked;
+            activeCards = HSK1_WORDS.filter(w => {
+                const matchTopic = selectedTopic === 'all' || w.topic === selectedTopic;
+                const matchMastered = !onlyUnmastered || !masteredSet.has(w.id);
+                return matchTopic && matchMastered;
+            });
+            cardIdx = 0;
+            resetFlipState();
+            renderCurrentFlashcard();
+        }
+
+        function resetUnmasteredFilter() {
+            document.getElementById('chk-only-unmastered').checked = false;
+            applyCardFilters();
+        }
+
+        function shuffleFlashcards() {
+            if (activeCards.length <= 1) return;
+            activeCards = shuffleList(activeCards);
+            cardIdx = 0;
+            resetFlipState();
+            renderCurrentFlashcard();
+            showToast('Đã xáo trộn ngẫu nhiên thứ tự thẻ!', 'info');
+        }
+
+        function renderCurrentFlashcard() {
+            const workspace = document.getElementById('flashcard-workspace');
+            const emptyBox = document.getElementById('flashcard-empty');
+
+            if (activeCards.length === 0) {
+                workspace.classList.add('hidden');
+                emptyBox.classList.remove('hidden');
+                return;
+            }
+
+            workspace.classList.remove('hidden');
+            emptyBox.classList.add('hidden');
+
+            const word = activeCards[cardIdx];
+            const isDone = masteredSet.has(word.id);
+
+            document.getElementById('fc-topic-badge').textContent = word.topic;
+            document.getElementById('fc-counter').textContent = `Thẻ ${cardIdx + 1} / ${activeCards.length}`;
+
+            const statusBadge = document.getElementById('fc-status-badge');
+            if (isDone) {
+                statusBadge.textContent = '✓ Đã thuộc';
+                statusBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold';
+            } else {
+                statusBadge.textContent = 'Chưa thuộc';
+                statusBadge.className = 'px-2.5 py-1 rounded-lg bg-cream-200/70 text-slate-600 font-bold';
+            }
+
+            // Mặt trước
+            document.getElementById('fc-front-hanviet').textContent = `Hán Việt: ${word.hanviet}`;
+            document.getElementById('fc-front-hanzi').textContent = word.hanzi;
+            document.getElementById('fc-front-pinyin').innerHTML = formatColoredPinyin(word.pinyin, word.tones);
+            document.getElementById('fc-front-short-meaning').textContent = word.meaning;
+
+            // Mặt sau
+            document.getElementById('fc-back-hanzi').textContent = word.hanzi;
+            document.getElementById('fc-back-pinyin').textContent = word.pinyin;
+            document.getElementById('fc-back-meaning').textContent = word.meaning;
+            document.getElementById('fc-back-mnemonic').textContent = word.mnemonic;
+            document.getElementById('fc-back-ex-zh').textContent = word.exZh;
+            document.getElementById('fc-back-ex-py').textContent = word.exPy;
+            document.getElementById('fc-back-ex-vi').textContent = `"${word.exVi}"`;
+        }
+
+        function toggleFlipCard() {
+            cardFlipped = !cardFlipped;
+            const inner = document.getElementById('fc-inner');
+            if (cardFlipped) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+        }
+
+        function resetFlipState() {
+            cardFlipped = false;
+            const inner = document.getElementById('fc-inner');
+            if (inner) inner.classList.remove('rotate-y-180');
+        }
+
+        function goNextCard() {
+            if (activeCards.length === 0) return;
+            resetFlipState();
+            setTimeout(() => {
+                cardIdx = (cardIdx + 1) % activeCards.length;
+                renderCurrentFlashcard();
+            }, 130);
+        }
+
+        function goPrevCard() {
+            if (activeCards.length === 0) return;
+            resetFlipState();
+            setTimeout(() => {
+                cardIdx = (cardIdx - 1 + activeCards.length) % activeCards.length;
+                renderCurrentFlashcard();
+            }, 130);
+        }
+
+        function speakCardWord(rate) {
+            if (activeCards.length === 0) return;
+            const word = activeCards[cardIdx];
+            AudioEngine.speak(word.hanzi, rate, word.tones);
+        }
+
+        function speakCardExample() {
+            if (activeCards.length === 0) return;
+            const word = activeCards[cardIdx];
+            AudioEngine.speak(word.exZh, 0.9, word.tones);
+        }
+
+        function setCardMastered(isMastered) {
+            if (activeCards.length === 0) return;
+            const word = activeCards[cardIdx];
+
+            if (isMastered) {
+                masteredSet.add(word.id);
+                showToast(`Đã thuộc: ${word.hanzi} (${word.meaning})`, 'success');
+            } else {
+                masteredSet.delete(word.id);
+                showToast(`Đã chuyển "${word.hanzi}" vào danh sách cần ôn`, 'info');
+            }
+
+            saveMasteredData();
+
+            const onlyUnmastered = document.getElementById('chk-only-unmastered').checked;
+            if (onlyUnmastered && isMastered) {
+                resetFlipState();
+                setTimeout(() => {
+                    activeCards.splice(cardIdx, 1);
+                    if (cardIdx >= activeCards.length) cardIdx = 0;
+                    renderCurrentFlashcard();
+                }, 180);
+            } else {
+                renderCurrentFlashcard();
+                setTimeout(() => goNextCard(), 320);
+            }
+        }
+
+        function bindKeyboardEvents() {
+            document.addEventListener('keydown', (e) => {
+                const fcSection = document.getElementById('section-flashcards');
+                if (!fcSection || fcSection.classList.contains('hidden')) return;
+
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    toggleFlipCard();
+                } else if (e.code === 'ArrowRight') {
+                    goNextCard();
+                } else if (e.code === 'ArrowLeft') {
+                    goPrevCard();
+                } else if (e.key === 's' || e.key === 'S') {
+                    speakCardWord(0.95);
+                }
+            });
+        }
+
+        // ============================================================
+        // 6. LOGIC LUYỆN TRẮC NGHIỆM (QUIZ)
+        // ============================================================
+        function populateQuizTopicDropdown() {
+            const dropdown = document.getElementById('quiz-topic-dropdown');
+            if (!dropdown) return;
+            const topics = [...new Set(HSK1_WORDS.map(w => w.topic))];
+            topics.forEach(t => {
+                const option = document.createElement('option');
+                option.value = t;
+                option.textContent = `Chủ đề: ${t}`;
+                dropdown.appendChild(option);
+            });
+        }
+
+        function startQuizSession() {
+            const scope = document.getElementById('quiz-topic-dropdown').value;
+            const desiredCount = parseInt(document.querySelector('input[name="quiz-count"]:checked').value, 10) || 10;
+            const mode = document.querySelector('input[name="quiz-type"]:checked').value;
+            const errorBanner = document.getElementById('quiz-error-banner');
+
+            let pool = [];
+            if (scope === 'all') {
+                pool = [...HSK1_WORDS];
+            } else if (scope === 'mastered') {
+                pool = HSK1_WORDS.filter(w => masteredSet.has(w.id));
+            } else {
+                pool = HSK1_WORDS.filter(w => w.topic === scope);
+            }
+
+            if (pool.length < 4) {
+                errorBanner.classList.remove('hidden');
+                return;
+            }
+            errorBanner.classList.add('hidden');
+
+            // Nếu số câu chọn lớn hơn số từ trong chủ đề, lặp lại ngẫu nhiên để đủ số câu
+            let selectedTargets = [];
+            while (selectedTargets.length < desiredCount) {
+                const batch = shuffleList(pool);
+                selectedTargets = selectedTargets.concat(batch);
+            }
+            selectedTargets = selectedTargets.slice(0, desiredCount);
+
+            quizList = selectedTargets.map(target => {
+                let qFormat = mode;
+                if (mode === 'mixed') {
+                    const formats = ['hanzi', 'listening', 'vi_to_hanzi'];
+                    qFormat = formats[Math.floor(Math.random() * formats.length)];
+                }
+
+                const distractors = shuffleList(
+                    HSK1_WORDS.filter(w => w.id !== target.id)
+                ).slice(0, 3);
+
+                return {
+                    target: target,
+                    format: qFormat,
+                    choices: shuffleList([target, ...distractors])
+                };
+            });
+
+            quizCurrentIdx = 0;
+            quizCorrectCount = 0;
+            quizWrongWords = [];
+
+            document.getElementById('quiz-config-screen').classList.add('hidden');
+            document.getElementById('quiz-summary-screen').classList.add('hidden');
+            document.getElementById('quiz-play-screen').classList.remove('hidden');
+
+            renderQuizStep();
+        }
+
+        function renderQuizStep() {
+            isQuizQuestionAnswered = false;
+            const item = quizList[quizCurrentIdx];
+            const total = quizList.length;
+
+            document.getElementById('qp-counter').textContent = `Câu ${quizCurrentIdx + 1}/${total}`;
+            document.getElementById('qp-bar').style.width = `${((quizCurrentIdx + 1) / total) * 100}%`;
+            document.getElementById('qp-score').textContent = quizCorrectCount;
+            document.getElementById('qp-feedback').classList.add('hidden');
+
+            const badgeEl = document.getElementById('qp-badge');
+            const mainEl = document.getElementById('qp-main');
+            const hintEl = document.getElementById('qp-hint');
+            const optionsEl = document.getElementById('qp-options');
+
+            optionsEl.innerHTML = '';
+
+            if (item.format === 'hanzi') {
+                badgeEl.textContent = 'Nhìn chữ Hán chọn Pinyin & Nghĩa';
+                mainEl.innerHTML = `<div class="font-chinese text-6xl font-bold text-slate-900 my-1">${item.target.hanzi}</div>`;
+                hintEl.textContent = 'Chữ Hán trên đọc là gì và có nghĩa nào sau đây?';
+            } else if (item.format === 'listening') {
+                badgeEl.textContent = 'Nghe âm thanh chọn đáp án đúng';
+                mainEl.innerHTML = `
+                    <button type="button" onclick="speakQuizTarget()" class="w-20 h-20 rounded-full bg-crimson-600 hover:bg-crimson-700 text-white shadow-lg shadow-crimson-600/30 flex items-center justify-center mx-auto transition-transform active:scale-95" title="Bấm để nghe lại">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+                        </svg>
+                    </button>
+                `;
+                hintEl.textContent = 'Bấm vào nút loa màu đỏ để nghe lại giọng đọc tiếng Trung';
+                // Tự động phát âm câu hỏi nghe
+                setTimeout(() => speakQuizTarget(), 250);
+            } else {
+                badgeEl.textContent = 'Nhìn nghĩa tiếng Việt chọn chữ Hán';
+                mainEl.innerHTML = `<div class="text-2xl sm:text-3xl font-extrabold text-slate-900 my-2">"${item.target.meaning}"</div>`;
+                hintEl.textContent = `Gợi ý âm Hán Việt: ${item.target.hanviet}`;
+            }
+
+            item.choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'quiz-choice-btn p-4 rounded-2xl border-2 border-cream-200 bg-white hover:border-crimson-400 hover:bg-crimson-50/30 text-left transition-all';
+
+                if (item.format === 'hanzi') {
+                    btn.innerHTML = `
+                        <div class="text-sm font-extrabold text-crimson-600">${choice.pinyin}</div>
+                        <div class="text-base font-bold text-slate-800 mt-0.5">${choice.meaning}</div>
+                    `;
+                } else if (item.format === 'listening') {
+                    btn.innerHTML = `
+                        <div class="font-chinese text-2xl font-bold text-slate-900">${choice.hanzi} <span class="text-xs font-sans font-bold text-crimson-600">(${choice.pinyin})</span></div>
+                        <div class="text-xs font-semibold text-slate-500 mt-0.5">${choice.meaning}</div>
+                    `;
+                } else {
+                    btn.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="font-chinese text-2xl font-bold text-slate-900">${choice.hanzi}</span>
+                            <span class="text-sm font-bold text-slate-500">${choice.pinyin}</span>
+                        </div>
+                    `;
+                }
+
+                btn.onclick = () => submitQuizChoice(choice, btn);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function speakQuizTarget() {
+            const item = quizList[quizCurrentIdx];
+            if (!item) return;
+            AudioEngine.speak(item.target.hanzi, 0.95, item.target.tones);
+        }
+
+        function submitQuizChoice(selectedChoice, btnElement) {
+            if (isQuizQuestionAnswered) return;
+            isQuizQuestionAnswered = true;
+
+            const item = quizList[quizCurrentIdx];
+            const isRight = selectedChoice.id === item.target.id;
+
+            const allChoiceBtns = document.querySelectorAll('.quiz-choice-btn');
+            allChoiceBtns.forEach((b, i) => {
+                b.disabled = true;
+                if (item.choices[i].id === item.target.id) {
+                    b.classList.remove('border-cream-200', 'bg-white');
+                    b.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-500/20');
+                }
+            });
+
+            const fbBox = document.getElementById('qp-feedback');
+            const fbTitle = document.getElementById('qp-fb-title');
+            const fbDesc = document.getElementById('qp-fb-desc');
+            const fbAudio = document.getElementById('qp-fb-audio');
+
+            if (isRight) {
+                quizCorrectCount++;
+                document.getElementById('qp-score').textContent = quizCorrectCount;
+                fbBox.className = 'mt-6 p-4 rounded-2xl border border-emerald-200 bg-emerald-50/80 text-emerald-950';
+                fbTitle.textContent = '✅ Chính xác! Làm tốt lắm!';
+            } else {
+                btnElement.classList.remove('border-cream-200', 'bg-white');
+                btnElement.classList.add('border-rose-500', 'bg-rose-50', 'animate-shake');
+                quizWrongWords.push(item.target);
+
+                fbBox.className = 'mt-6 p-4 rounded-2xl border border-rose-200 bg-rose-50/80 text-rose-950';
+                fbTitle.textContent = '❌ Chưa chính xác!';
+            }
+
+            AudioEngine.playQuizEffect(isRight);
+
+            fbDesc.innerHTML = `<strong>${item.target.hanzi}</strong> (${item.target.pinyin}) — Hán Việt: <em>${item.target.hanviet}</em> — Nghĩa là: <strong>${item.target.meaning}</strong>.`;
+            fbAudio.onclick = () => speakQuizTarget();
+            fbBox.classList.remove('hidden');
+
+            // Đọc lại từ vựng sau 350ms để củng cố trí nhớ
+            setTimeout(() => speakQuizTarget(), 350);
+        }
+
+        function goNextQuizQuestion() {
+            quizCurrentIdx++;
+            if (quizCurrentIdx < quizList.length) {
+                renderQuizStep();
+            } else {
+                renderQuizSummary();
+            }
+        }
+
+        function renderQuizSummary() {
+            document.getElementById('quiz-play-screen').classList.add('hidden');
+            document.getElementById('quiz-summary-screen').classList.remove('hidden');
+
+            const total = quizList.length;
+            const pct = Math.round((quizCorrectCount / total) * 100);
+
+            document.getElementById('qs-score').textContent = `${quizCorrectCount}/${total}`;
+            document.getElementById('qs-percent').textContent = `${pct}%`;
+
+            const emojiEl = document.getElementById('qs-emoji');
+            const titleEl = document.getElementById('qs-title');
+            const subEl = document.getElementById('qs-subtitle');
+            const rankEl = document.getElementById('qs-rank');
+
+            if (pct >= 80) {
+                emojiEl.textContent = '🏆';
+                titleEl.textContent = 'Xuất sắc! Bạn phản xạ cực nhanh!';
+                subEl.textContent = 'Bạn đã nắm vững phần từ vựng HSK1 này rồi đấy.';
+                rankEl.textContent = 'Xuất sắc';
+                rankEl.className = 'text-xl font-extrabold text-emerald-600 mt-1';
+            } else if (pct >= 50) {
+                emojiEl.textContent = '👏';
+                titleEl.textContent = 'Khá tốt! Tiếp tục phát huy nhé!';
+                subEl.textContent = 'Hãy ôn lại các từ làm sai bên dưới để đạt 100% nhé.';
+                rankEl.textContent = 'Khá';
+                rankEl.className = 'text-xl font-extrabold text-amberwarm-600 mt-1';
+            } else {
+                emojiEl.textContent = '💪';
+                titleEl.textContent = 'Cố lên! Vạn sự khởi đầu nan!';
+                subEl.textContent = 'Người mới bắt đầu cần lặp lại nhiều lần. Hãy quay lại tab Thẻ Ghi Nhớ nhé.';
+                rankEl.textContent = 'Cần ôn';
+                rankEl.className = 'text-xl font-extrabold text-crimson-600 mt-1';
+            }
+
+            const mistakesWrap = document.getElementById('qs-mistakes-wrapper');
+            const mistakesList = document.getElementById('qs-mistakes-list');
+
+            if (quizWrongWords.length > 0) {
+                mistakesWrap.classList.remove('hidden');
+                const uniqueWrong = [...new Map(quizWrongWords.map(w => [w.id, w])).values()];
+                mistakesList.innerHTML = uniqueWrong.map(w => `
+                    <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-rose-100 text-xs">
+                        <div>
+                            <span class="font-chinese font-bold text-base text-slate-900 mr-1.5">${w.hanzi}</span>
+                            <span class="text-crimson-600 font-bold">(${w.pinyin})</span>
+                            <span class="text-slate-600 ml-1">— ${w.meaning}</span>
+                        </div>
+                        <button type="button" onclick="AudioEngine.speak('${w.hanzi}', 0.9, [${w.tones.join(',')}])" class="px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-crimson-100 text-slate-700 hover:text-crimson-700 font-bold">
+                            🔊 Nghe
+                        </button>
+                    </div>
+                `).join('');
+            } else {
+                mistakesWrap.classList.add('hidden');
+            }
+        }
+
+        function exitQuizToSetup() {
+            AudioEngine.stopAll();
+            document.getElementById('quiz-play-screen').classList.add('hidden');
+            document.getElementById('quiz-summary-screen').classList.add('hidden');
+            document.getElementById('quiz-config-screen').classList.remove('hidden');
+        }
+
+        // ============================================================
+        // 7. CHECKLIST LỘ TRÌNH & TIỆN ÍCH KHÁC
+        // ============================================================
+        function toggleRoadmapStep(checkbox) {
+            const stepId = checkbox.dataset.step;
+            if (!stepId) return;
+            if (checkbox.checked) {
+                roadmapSet.add(stepId);
+            } else {
+                roadmapSet.delete(stepId);
+            }
+            saveRoadmapData();
+        }
+
+        function restoreRoadmapCheckboxes() {
+            const boxes = document.querySelectorAll('#roadmap-container input[type="checkbox"]');
+            boxes.forEach(box => {
+                box.checked = roadmapSet.has(box.dataset.step);
+            });
+            updateRoadmapBadge();
+        }
+
+        function updateRoadmapBadge() {
+            const badge = document.getElementById('roadmap-progress-badge');
+            if (badge) {
+                badge.textContent = `Hoàn thành: ${roadmapSet.size}/8 bước`;
+            }
+        }
+
+        function shuffleList(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmResetAll() {
+            masteredSet.clear();
+            roadmapSet.clear();
+            saveMasteredData();
+            saveRoadmapData();
+            restoreRoadmapCheckboxes();
+            closeResetModal();
+            applyCardFilters();
+            showToast('Đã đặt lại toàn bộ tiến độ học tập!', 'info');
+        }
+
+        let toastTimer = null;
+        function showToast(message, type = 'success') {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-text');
+            const dot = document.getElementById('toast-dot');
+            if (!box || !text || !dot) return;
+
+            text.textContent = message;
+            dot.className = type === 'success'
+                ? 'w-2.5 h-2.5 rounded-full bg-emerald-400'
+                : 'w-2.5 h-2.5 rounded-full bg-amberwarm-400';
+
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
